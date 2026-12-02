@@ -1,0 +1,953 @@
+<title>BF SUMA Store</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link id="gf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Figtree:wght@400;500;600&display=swap">
+<style id="css">
+/* Layout concept: a quiet white storefront; the logo's pinwheel turns into an 8-blade category navigator, each blade a product line in a colour sampled from the mark. */
+:root{
+  --bg:#FAF9F8; --surface:#FFFFFF; --soft:#F2EFEE; --line:#E7E2E0; --line2:#CFC8C6;
+  --ink:#201818; --ink2:#675E5D; --ink3:#8F8685;
+  --btn:#201818; --btn-ink:#FFFFFF; --focus:#00A0D0; --danger:#C62F4B;
+  --shadow:0 1px 2px rgba(32,24,24,.05),0 14px 30px -16px rgba(32,24,24,.25);
+  --logo-filter:none; --logo-blend:multiply;
+  --f-display:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141011; --surface:#1D1819; --soft:#272021; --line:#352D2E; --line2:#4A3F40;
+    --ink:#F4EEEC; --ink2:#B7ABA9; --ink3:#8A7F7D;
+    --btn:#F4EEEC; --btn-ink:#141011; --danger:#FF7A90;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 34px -16px rgba(0,0,0,.8);
+    --logo-filter:invert(1) hue-rotate(180deg); --logo-blend:screen;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141011; --surface:#1D1819; --soft:#272021; --line:#352D2E; --line2:#4A3F40;
+  --ink:#F4EEEC; --ink2:#B7ABA9; --ink3:#8A7F7D;
+  --btn:#F4EEEC; --btn-ink:#141011; --danger:#FF7A90;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 34px -16px rgba(0,0,0,.8);
+  --logo-filter:invert(1) hue-rotate(180deg); --logo-blend:screen;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:70;background:var(--bg)}
+body.lock{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);font:500 .95rem var(--f-display);text-decoration:none;white-space:nowrap;transition:transform .15s,background .15s,opacity .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.small{height:38px;padding:0 16px;font-size:.88rem}
+.btn.danger{color:var(--danger);border-color:var(--line2)}
+.icon-btn{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface)}
+.icon-btn:hover{border-color:var(--ink)}
+
+/* notice + header */
+.notice{background:var(--ink);color:var(--bg);text-align:center;font-size:.86rem;padding:8px 16px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:60;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.brand{margin-right:auto;display:block;line-height:0}
+.brand img{height:56px;width:auto;display:block;mix-blend-mode:var(--logo-blend);filter:var(--logo-filter)}
+.search{display:none;order:3;flex:1 1 100%;position:relative}
+.search.open{display:block}
+.search input{width:100%;height:42px;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:0 16px 0 42px}
+.search svg{position:absolute;left:14px;top:50%;translate:0 -50%;color:var(--ink3);pointer-events:none}
+.cart-btn{position:relative;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);font:500 .9rem var(--f-display)}
+.cart-btn b{min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 6px;border-radius:999px;background:var(--btn-ink);color:var(--btn);font-size:.78rem;font-weight:600}
+@media(min-width:760px){
+  .search{display:block;order:0;flex:0 1 440px}
+  .search-btn{display:none}
+}
+
+/* hero */
+.hero .wrap{display:grid;gap:30px;align-items:center;padding-top:34px;padding-bottom:30px}
+@media(min-width:900px){.hero .wrap{grid-template-columns:1.1fr .9fr;gap:48px;padding-top:60px;padding-bottom:54px}}
+.eyebrow{font:500 .78rem/1 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.hero h1{font:600 clamp(2.15rem,5.6vw,3.9rem)/1.04 var(--f-display);letter-spacing:-.028em;text-wrap:balance;margin:16px 0 18px}
+.lede{max-width:46ch;color:var(--ink2);font-size:1.07rem;margin:0}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.wheel{width:min(100%,400px);margin-inline:auto;display:grid;gap:12px}
+.wheel svg{width:100%;height:auto;display:block;overflow:visible}
+.blade{cursor:pointer;transition:transform .25s ease,opacity .25s ease;animation:fan .7s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i)*55ms)}
+.blade path{fill:currentColor;stroke:var(--bg);stroke-width:2.5;stroke-linejoin:round}
+.blade:hover,.blade:focus-visible{transform:translateY(-7px)}
+.wheel svg:has(.blade:hover) .blade:not(:hover),.wheel svg:has(.blade:focus-visible) .blade:not(:focus-visible){opacity:.4}
+.blade:focus{outline:none}
+@keyframes fan{from{opacity:.2;transform:rotate(-38deg) scale(.72)}to{opacity:1;transform:none}}
+.wheel-label{text-align:center;font:500 1rem var(--f-display);color:var(--ink2);min-height:1.5em;margin:0}
+.wheel-label b{color:var(--ink);font-weight:600}
+
+/* category bar */
+.chips{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,66px));z-index:40;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.chips .scroll{display:flex;gap:8px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
+.chips .scroll::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:500 .9rem var(--f-display)}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip small{color:var(--ink3);font-size:.8rem}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.7}
+
+/* sections + cards */
+#grid{scroll-margin-top:calc(var(--hh,66px) + 62px)}
+.sec{padding-top:38px;padding-bottom:6px;scroll-margin-top:calc(var(--hh,66px) + 62px)}
+.sec-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.sec-head .mark{width:30px;height:38px;color:var(--c);flex:none}
+.sec-head .meta{display:grid;gap:2px;min-width:0}
+.sec-head h2{font:600 clamp(1.45rem,3vw,1.95rem)/1.1 var(--f-display);letter-spacing:-.018em;margin:0;text-wrap:balance}
+.sec-head p{margin:0;color:var(--ink2);font-size:.95rem}
+.sec-head .count{margin-left:auto;color:var(--ink3);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:18px}}
+.card{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--line));box-shadow:var(--shadow)}
+.card.is-hidden{opacity:.55}
+.media{position:relative;aspect-ratio:1/1;max-width:100%;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:var(--soft);background:color-mix(in srgb,var(--c) 9%,var(--soft))}
+.media img{width:100%;height:100%;object-fit:contain;padding:7%;display:block}
+.ph{width:44%;color:var(--c);opacity:.55}
+.ph svg{width:100%;height:auto;display:block}
+.ph-cta{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:.78rem;color:var(--ink2)}
+.media.drop{outline:2px dashed var(--c);outline-offset:-6px}
+.tools{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:2}
+.tools button{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.tools button:hover{border-color:var(--ink)}
+.badge{position:absolute;top:10px;left:10px;z-index:2;padding:3px 9px;border-radius:999px;background:var(--ink);color:var(--bg);font:500 .72rem var(--f-display)}
+.info{display:flex;flex-direction:column;gap:8px;padding:12px 14px 14px;flex:1}
+.cat-tag{font:500 .68rem/1.2 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.name{margin:0;font:500 .97rem/1.3 var(--f-display);cursor:pointer;overflow-wrap:anywhere}
+.buy{margin-top:auto;padding-top:4px;display:grid;gap:10px}
+.price{font:600 1.1rem var(--f-display);font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+.price .cur{font-size:.7em;font-weight:500;color:var(--ink2);margin-right:4px;letter-spacing:.02em}
+.add{width:100%;height:38px;border-radius:999px;border:1px solid var(--ink);background:transparent;font:500 .86rem var(--f-display);transition:background .15s,color .15s}
+.add:hover{background:var(--btn);color:var(--btn-ink)}
+.empty-line{color:var(--ink2);padding:6px 0 20px}
+
+/* membership */
+.member{margin-top:46px}
+.member .box{display:grid;gap:20px;align-items:center;padding:28px;border-radius:24px;background:var(--ink);color:var(--bg);position:relative;overflow:hidden}
+@media(min-width:760px){.member .box{grid-template-columns:1fr auto;padding:36px 44px}}
+.member h2{font:600 clamp(1.5rem,3.4vw,2.1rem)/1.1 var(--f-display);letter-spacing:-.02em;margin:0 0 6px}
+.member p{margin:0;opacity:.75;max-width:48ch}
+.member .row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.member .price{font-size:1.5rem}
+.member .price .cur{color:inherit;opacity:.7}
+.member .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.member .tools{position:static}
+.member .tools button{background:transparent;color:var(--bg);border-color:rgba(255,255,255,.35)}
+
+/* footer */
+footer{margin-top:54px;border-top:1px solid var(--line);color:var(--ink2);font-size:.92rem}
+footer .wrap{display:grid;gap:22px;padding-top:34px;padding-bottom:110px}
+@media(min-width:760px){footer .wrap{grid-template-columns:1fr 1fr}}
+footer img{height:52px;width:auto;display:block;mix-blend-mode:var(--logo-blend);filter:var(--logo-filter)}
+footer p{margin:0}
+footer dl{display:grid;gap:6px;margin:0}
+footer dt{font:500 .72rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+footer dd{margin:0 0 6px;color:var(--ink);overflow-wrap:anywhere}
+
+/* overlays */
+.scrim{position:fixed;inset:0;background:rgba(24,16,16,.45);z-index:80}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:90;background:var(--surface);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px);box-shadow:var(--shadow);transform:translateX(102%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.7,.2,1),visibility 0s .28s}
+.drawer.open{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+.drawer-h{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.drawer-h h2{font:600 1.3rem var(--f-display);margin:0}
+.drawer-body{flex:1;overflow:auto;padding:4px 20px}
+.drawer-f{padding:16px 20px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:grid;gap:12px;max-height:62%;overflow:auto}
+.line{display:grid;grid-template-columns:60px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.line .thumb{width:60px;height:60px;border-radius:12px;background:var(--soft);display:grid;place-items:center;overflow:hidden;color:var(--c)}
+.line .thumb img{width:100%;height:100%;object-fit:contain;padding:4px}
+.line .thumb svg{width:60%;opacity:.55}
+.line .nm{font:500 .95rem/1.3 var(--f-display);overflow-wrap:anywhere}
+.line .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:999px;height:34px}
+.stepper button{width:34px;height:32px;border:0;background:none;font-size:1.1rem;border-radius:999px}
+.stepper output{min-width:26px;text-align:center;font:500 .92rem var(--f-display)}
+.rm{border:0;background:none;color:var(--ink3);font-size:.82rem;text-decoration:underline;padding:0}
+.total{display:flex;justify-content:space-between;align-items:baseline;font:500 1rem var(--f-display)}
+.total .price{font-size:1.3rem}
+.empty{padding:36px 0;text-align:center;color:var(--ink2);display:grid;gap:14px;justify-items:center}
+.field{display:grid;gap:5px;font-size:.88rem;color:var(--ink2)}
+.field input,.field select,.field textarea,.drawer-f input{width:100%;border:1px solid var(--line2);border-radius:12px;background:var(--bg);padding:10px 12px;color:var(--ink)}
+.field textarea{resize:vertical}
+.opt{color:var(--ink3);font-size:.8rem}
+.hint{margin:0;color:var(--ink3);font-size:.82rem}
+/* payment */
+.pay{display:grid;gap:10px}
+.pay-h{font:500 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}
+.method{display:flex;align-items:center;gap:10px;border:1.5px solid var(--ink);border-radius:14px;padding:11px 14px;font:500 .95rem var(--f-display)}
+.method i{width:16px;height:16px;border-radius:50%;border:5px solid var(--ink);flex:none}
+.method span{margin-left:auto;font:500 .78rem var(--f-body);color:var(--ink2)}
+.paybox{display:grid;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.pay-steps{margin:0;color:var(--ink2);font-size:.88rem}
+.pay-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+.pay-row div{min-width:0}
+.pay-row small{display:block;color:var(--ink3);font-size:.76rem}
+.pay-row b{font:600 1.05rem var(--f-display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.copy{height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;font:500 .8rem var(--f-display)}
+.copy:hover{border-color:var(--ink)}
+.set-h{margin:6px 0 0;font:600 1rem var(--f-display);padding-top:14px;border-top:1px solid var(--line)}
+.note{margin:0;color:var(--ink2);font-size:.85rem}
+.two{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.ov{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(24,16,16,.55);padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet{position:relative;background:var(--surface);color:var(--ink);border-radius:22px;width:100%;max-width:900px;max-height:100%;overflow:auto;box-shadow:var(--shadow)}
+.sheet.narrow{max-width:520px}
+.sheet .x{position:absolute;top:12px;right:12px;z-index:3}
+.detail{display:grid;gap:0}
+@media(min-width:700px){.detail{grid-template-columns:1fr 1fr}}
+.detail .media{aspect-ratio:1/1;cursor:default}
+.d-info{padding:26px 26px 28px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.d-info h2{font:600 1.7rem/1.15 var(--f-display);letter-spacing:-.015em;margin:0;overflow-wrap:anywhere;padding-right:40px}
+.d-info .price{font-size:1.6rem}
+.desc{margin:0;color:var(--ink2)}
+.d-buy{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+.sheet-h h2{font:600 1.3rem var(--f-display);margin:0}
+.sheet-b{padding:20px 22px;display:grid;gap:14px}
+.sheet-f{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:16px 22px;border-top:1px solid var(--line)}
+.sheet-f .sp{flex:1}
+.edit-grid{display:grid;gap:20px;padding:20px 22px}
+@media(min-width:700px){.edit-grid{grid-template-columns:260px 1fr}}
+.edit-photo{display:grid;gap:10px;align-content:start}
+.edit-photo .media{border-radius:16px;cursor:default}
+.edit-photo .row{display:flex;gap:8px;flex-wrap:wrap}
+.fields{display:grid;gap:14px;min-width:0}
+.check{display:flex;align-items:center;gap:10px;font-size:.95rem;color:var(--ink)}
+.check input{width:18px;height:18px}
+.err{color:var(--danger);font-size:.88rem;margin:0}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));translate:-50% 12px;z-index:120;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font:500 .9rem var(--f-display);opacity:0;pointer-events:none;transition:opacity .2s,translate .2s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;translate:-50% 0}
+.adminbar{position:fixed;left:0;right:0;bottom:0;z-index:75;display:flex;justify-content:center;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.adminbar>*{pointer-events:auto}
+.ab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:24px;box-shadow:var(--shadow)}
+.ab-t{display:grid;line-height:1.2;margin-right:6px}
+.ab-t b{font:600 .9rem var(--f-display)}
+.ab-t small{opacity:.7;font-size:.78rem}
+.ab .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.ab .btn.ghost{background:transparent;color:var(--bg);border-color:rgba(128,128,128,.7)}
+.ab .btn:disabled{opacity:.35}
+/* owner-only sales & PV */
+.sheet.wide{max-width:1040px}
+.priv{margin:0;padding:10px 14px;border-radius:12px;background:var(--soft);color:var(--ink2);font-size:.88rem}
+.warn{margin:0;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:2px;min-width:0}
+.stat span{font-size:.8rem;color:var(--ink2)}
+.stat b{font:600 1.55rem var(--f-display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.bar .sp{flex:1}
+.bar select{height:38px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);padding:0 10px;color:var(--ink)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+.tablewrap table{border-collapse:collapse;width:100%;min-width:780px;font-size:.9rem}
+.tablewrap th,.tablewrap td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tablewrap tr:last-child td{border-bottom:0}
+.tablewrap th{font:500 .72rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+.tablewrap td small{display:block;color:var(--ink3)}
+.tablewrap .num{text-align:right;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:6px;white-space:nowrap}
+.link{border:0;background:none;padding:0;text-decoration:underline;font-weight:600}
+.pick{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:14px}
+.pick-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.pick-row:last-child{border-bottom:0}
+.pick-row div{min-width:0;overflow-wrap:anywhere}
+.pick-row small,.sl small{display:block;color:var(--ink3)}
+.sl{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.sl div:first-child{min-width:0;flex:1 1 200px;overflow-wrap:anywhere}
+.sums{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:500 1rem var(--f-display)}
+.rcpt{white-space:pre-wrap;overflow-wrap:anywhere;font:500 .9rem/1.55 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px dashed var(--line2);border-radius:14px;padding:16px;margin:0}
+.opts{display:flex;gap:18px;flex-wrap:wrap}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+<div id="app"></div>
+<script id="state" type="application/json">{"settings": {"whatsapp": "254748869003", "phone": "0748869003", "email": "Allanroy066@gmail.com", "location": "JKUAT Towers, Kenyatta Avenue (4th/5th Floor shops listed across distributor directories, e.g., Shop K1)", "notice": "Free Delivery for orders above Ksh.4999", "mpesa": {"type": "paybill", "number": "4123225", "account": "11172691", "name": "", "note": ""}}, "products": [{"id": "p01", "cat": "immune", "name": "4 in 1 Reishi Coffee", "price": 2281.5, "img": "8518b6c749d7a03d1260df11284814c7"}, {"id": "p02", "cat": "immune", "name": "4 in 1 Ginseng Coffee", "price": 2281.5, "img": "725c39ca08c7677536791657b5c17a3b"}, {"id": "p03", "cat": "immune", "name": "4 in 1 Cordyceps Coffee", "price": 2281.5, "img": "23844667bafaca2d528faffc2b96240e"}, {"id": "p04", "cat": "immune", "name": "Pure & Broken Ganoderma Spores (30's)", "price": 10179, "img": "a7c13a73569ff2802af81824c8648cf7"}, {"id": "p05", "cat": "immune", "name": "Pure & Broken Ganoderma Spores (60's)", "price": 19305, "img": "6167b21f75b872cfda3ff3f6c26f2e58"}, {"id": "p06", "cat": "immune", "name": "Pure & Broken Ganoderma Oil (60's)", "price": 22464, "img": "7f880df580a4a0c582f94f5e67656af0"}, {"id": "p07", "cat": "immune", "name": "Refined Yunzhi Capsules", "price": 5089.5, "img": "5d3b6ecafce37b80726dffdc63258df7"}, {"id": "p08", "cat": "immune", "name": "Quad Reishi Capsules", "price": 6142.5, "img": "83f57671815bcc83b99da0d3602f4fba"}, {"id": "p09", "cat": "premium", "name": "YOUTH EVER", "price": 17374.5, "img": "388737e9be92ac4247de14c2f428d7fd"}, {"id": "p10", "cat": "premium", "name": "NMN coffee", "price": 4387.5, "img": "c1a5bff9982886ec7e842de1ace965ae"}, {"id": "p11", "cat": "premium", "name": "NMN-Sharp Mind", "price": 28080, "img": "c6c34f8b5b8766ff357e7a079e886569"}, {"id": "p12", "cat": "premium", "name": "NMN DUO release", "price": 26149.5, "img": "0426ffa66824f8a4912ce4c8bef64348"}, {"id": "p13", "cat": "bone", "name": "GluzoJoint-F Capsules", "price": 4914, "img": "af7d1a138ad9ffc4a67908d65cdded22"}, {"id": "p14", "cat": "bone", "name": "ArthroXtra Tablets", "price": 7020, "img": "5ac6196b91ee413d353065c2b5309810"}, {"id": "p15", "cat": "bone", "name": "Zaminocal Plus", "price": 4036.5, "img": "bb681a89adc48fdf2ca8083d0f8d0571"}, {"id": "p16", "cat": "bone", "name": "GluzoJoint-Ultra Pro Tablets", "price": 9828, "img": "f9264a75f5a515a1fb00a27475e69698"}, {"id": "p17", "cat": "cardio", "name": "MicrO2 Cycle Tablets", "price": 3861, "img": "0c47d171ddda7d29ca3a5456eaac4fc1"}, {"id": "p18", "cat": "cardio", "name": "CereBrain Tablets", "price": 4387.5, "img": "1ebac66b8df800daf60dfc36dc17c87f"}, {"id": "p19", "cat": "cardio", "name": "Relivin Tea", "price": 3159, "img": "59890392ee86ffa33f0c4d44bcfae9ce"}, {"id": "p20", "cat": "cardio", "name": "GymEffect Capsule", "price": 3510, "img": "8bf4124387f34b03fb39c7ae0246141e"}, {"id": "p21", "cat": "cardio", "name": "Detoxilive Capsules", "price": 2632.5, "img": "2a1dee3a5ee4ee9c16073c19f8217590"}, {"id": "p22", "cat": "digestive", "name": "ConstiRelax Solution", "price": 5089.5, "img": "8d6a746a103db335951dc1bb565ea9bb"}, {"id": "p23", "cat": "digestive", "name": "Ntdiarr Pills (1 Dozen)", "price": 2106, "img": "33c319c72166ff6d06b517658f799124"}, {"id": "p24", "cat": "digestive", "name": "Novel Depile Capsules", "price": 3861, "img": "055861d463a87ee1963db8aeb3d69add"}, {"id": "p25", "cat": "digestive", "name": "Probio 3", "price": 5265, "img": "ca413d0112f928438ff96c3ce6da830c"}, {"id": "p26", "cat": "digestive", "name": "Veggie Veggie", "price": 5265, "img": "f842006fb0c903b33b70b19e6b86778f"}, {"id": "p27", "cat": "digestive", "name": "Ez-Xlim Capsule", "price": 9126, "img": "148e05ae7aa621024900ff2381bd2373"}, {"id": "p28", "cat": "better", "name": "ProstatRelax Capsules", "price": 4212, "img": "8bd3097febb10786e22e74e00a03a84a"}, {"id": "p29", "cat": "better", "name": "X Power Man Capsules", "price": 7371, "img": "378c7b973b662076375ab7e3358af8cc"}, {"id": "p30", "cat": "better", "name": "Xpower Coffee for Men", "price": 2632.5, "img": "af6c563b8e4591cf5c87b01f31efae21"}, {"id": "p31", "cat": "better", "name": "Feminergy Capsules", "price": 5265, "img": "6371d8ee03a1af0ddeb662a7aa1e5224"}, {"id": "p32", "cat": "better", "name": "Femibiotics", "price": 7020, "img": "100c0a068c73eef9e0b2043b4072002d"}, {"id": "p33", "cat": "better", "name": "Youth Refreshing Facial Cleanser", "price": 3861, "img": "5dc7cfdc2b2f40a5b174d68c13b4b9f5"}, {"id": "p34", "cat": "better", "name": "Youth Essence Lotion", "price": 4387.5, "img": "bbfee01034a4edae73832da170feb932"}, {"id": "p35", "cat": "better", "name": "Youth Essence Toner", "price": 4738.5, "img": "c18dac0afbe05a7c3927d7eb9460992e"}, {"id": "p36", "cat": "better", "name": "Youth Essence Facial Mask", "price": 3159, "img": "9e51a57a931875ebac6b557bcf770cc7"}, {"id": "p37", "cat": "better", "name": "Youth Essence Cream", "price": 5967, "img": "823a4068e48975556ec92ef3a00736ce"}, {"id": "p38", "cat": "better", "name": "SUMA GRAND 1 (Cleanser+Lotion+Toner)", "price": 12987, "img": "d32b8899b402adae7cb7cbba88c05a69"}, {"id": "p39", "cat": "better", "name": "SUMA GRAND 2 (Cleanser+Lotion+Toner+Facial Mask+Cream)", "price": 22113, "img": "386da530f2f35f2d881e2175b6c4e9a4"}, {"id": "p40", "cat": "kids", "name": "Calcium and Vitamin D3", "price": 4212, "img": "00ef3313e3c66778353ca9207e419ac9"}, {"id": "p41", "cat": "kids", "name": "Sharp Vision", "price": 4212, "img": "936e0df07543238847d292dc7dd89a21"}, {"id": "p42", "cat": "kids", "name": "Vitamin C Chewable", "price": 3510, "img": "079cadbeca005761f8ff823d034f2222"}, {"id": "p43", "cat": "living", "name": "Anatic™ Herbal Essence Soap", "price": 386.1, "img": "2c0a31bc9295147035b5efdfc7ec227c"}, {"id": "p44", "cat": "living", "name": "FemiCare Feminine Cleanser", "price": 1930.5, "img": "9408b71043bc964e389e6649b2e2360e"}, {"id": "p45", "cat": "living", "name": "Dr.Ts Toothpaste", "price": 965.25, "img": "cbdd6bb6c1705ef2ae37c547f44e1e2f"}, {"id": "p46", "cat": "living", "name": "Cool Roll (1 Dozen)", "price": 2106, "img": "7c950a3b65459daf0fe850641e2bdc90"}, {"id": "p47", "cat": "member", "name": "Registration fee", "price": 2900}]}</script>
+<script id="app-js">
+(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const priceHTML=n=>'<span class="cur">KSh</span>'+fmt(n);
+const LOGO='data:image/jpeg;base64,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+Ies/Fb9orxTr2naPrE+nwMLO0h+xuVDD5cg4r91bSws7CyWxsbOG3gUYEMaBVAPXgVjv4G8GsW8zwhpRCtvVjaISzepOOacloJT1Pnv/gnd8KV+Gf7Oeiz39k9vqmthp71XTa45O0H8K+pPLVgM8gdKjgjWKNYUSNAoxtRdqgdsCph0xjFOKshN3Y11U846c1+dH/BWj4RXWqaF4c+Kej6fK39lOyakbeIu8inG3gV+jB61V1DTtP1W2a11KxgvIT1injDqfwPFDjcUJWZ+Tn/BKb4oXnhP4p6r8NdS0vVIbbxenn2omtHREKAnO4jiv1siJK8tnBI/Wsix8LeG9Pu47yy8NaZa3EYISWG0RGUexAyK2QMCklYcndi0UUVQgooooAKKKKACiiigBMUbRz70UUAIqKq7QOKXAoooACoNBUEgkdKKKAFpoUCiigBcDpiloooAKTAoooAWkIB69qKKAAKASw6mjAoooAMD0o2jn3oooANopNq5Bx0oooAXaOcjrQFA4AoooAMDpigqCQcdKKKADaOuOlG0ZzjrRRQAbRjFNESAg4+70oooCwoUAkjqetLiiigA2jIPpRgZzjmiigBNi88detLtHHtRRQAhRSNpHFLiiigAwKNo596KKADHaloooAKKKKACiiigAooooAKKKKAP/9k=';
+const BLADE='M2 -14C6 -46 18 -78 46 -104C56 -72 44 -36 16 -12Z';
+const CATS=[
+  {id:'immune',name:'Immune Boosters',c:'#F08020',blurb:'Coffees, Ganoderma and capsules'},
+  {id:'premium',name:'Premium Selected',c:'#E01070',blurb:'NMN and Youth Ever'},
+  {id:'bone',name:'Bone & Joint Care',c:'#2E7BD6',blurb:'Capsules and tablets'},
+  {id:'cardio',name:'Cardiovascular Health',c:'#E8503A',blurb:'Tablets, capsules and tea'},
+  {id:'digestive',name:'Digestive Health',c:'#40B030',blurb:'Solutions, pills and capsules'},
+  {id:'better',name:'Better Life',c:'#8A4FD1',blurb:'For men, women and skin'},
+  {id:'kids',name:'Smart Kids',c:'#F0A010',blurb:'Chewables and vitamins'},
+  {id:'living',name:'Suma Living',c:'#00A0D0',blurb:'Soap, cleanser and daily care'}
+];
+const catById={};CATS.forEach(c=>{catById[c.id]=c;});
+const ICON={
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  bag:'<path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/>',
+  close:'<path d="M6 6l12 12M18 6 6 18"/>',
+  camera:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  pencil:'<path d="M4 20h4L19 9l-4-4L4 16v4Z"/>',
+  eye:'<path d="M2.5 12C3.5 10.2 7 6 12 6s8.5 4.2 9.5 6c-1 1.8-4.5 6-9.5 6S3.5 13.8 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 8.5 4.2 9.5 6-.4.8-1.3 2-2.6 3.2M6.3 7.7C4.3 9 2.9 11 2.5 12c1 1.8 4.5 6 9.5 6 1.5 0 2.8-.4 4-.9"/>'
+};
+const ic=(n,s)=>'<svg viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[n]+'</svg>';
+function mark(){let g='';for(let i=0;i<8;i++)g+='<use href="#blade" transform="rotate('+(i*45)+')"/>';return '<svg viewBox="-120 -120 240 240" aria-hidden="true"><g fill="currentColor">'+g+'</g></svg>';}
+
+const app=document.getElementById('app');
+const stateEl=document.getElementById('state');
+let S=JSON.parse(stateEl.textContent);
+const ui={cat:'all',q:'',edit:false,changes:0,canEdit:false,art:null,assets:null,cart:{},cust:{name:'',phone:'',loc:''},ctx:null,dq:1,photoTarget:null,publishing:false,
+  db:null,dl:null,pv:{},profile:{},sales:[],salesLoaded:false,salesMonth:'',pending:null};
+const CART_KEY='bfsuma-cart-v1',CUST_KEY='bfsuma-cust-v1';
+try{const v=JSON.parse(localStorage.getItem(CART_KEY)||'{}');if(v&&typeof v==='object')ui.cart=v;}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(CUST_KEY)||'{}');if(v&&typeof v==='object')Object.assign(ui.cust,v);}catch(e){}
+const saveCart=()=>{try{localStorage.setItem(CART_KEY,JSON.stringify(ui.cart));}catch(e){}};
+const saveCust=()=>{try{localStorage.setItem(CUST_KEY,JSON.stringify(ui.cust));}catch(e){}};
+const prod=id=>S.products.find(p=>p.id===id);
+const visible=()=>S.products.filter(p=>p.cat!=='member'&&(ui.edit||!p.hidden));
+
+/* ---------- shell ---------- */
+function wheelHTML(){
+  return '<svg viewBox="-122 -122 244 244" role="group" aria-label="Product lines">'+CATS.map((c,i)=>
+    '<g transform="rotate('+(i*45)+')"><g class="blade" style="--i:'+i+';color:'+c.c+'" data-act="cat" data-cat="'+c.id+'" data-wheel="'+c.id+'" tabindex="0" role="button" aria-label="'+esc(c.name)+'"><path d="'+BLADE+'"/></g></g>').join('')+'</svg>';
+}
+function shell(){
+  app.innerHTML=
+'<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><path id="blade" d="'+BLADE+'"/></defs></svg>'+
+'<div id="notice" class="notice" hidden></div>'+
+'<header class="top" id="top"><div class="wrap">'+
+  '<a class="brand" href="#" data-act="home" aria-label="BF SUMA home"><img src="'+LOGO+'" alt="BF SUMA"></a>'+
+  '<div class="search" id="search">'+ic('search')+'<input id="q" type="search" placeholder="Search products" autocomplete="off" aria-label="Search products"></div>'+
+  '<button class="icon-btn search-btn" data-act="search-toggle" aria-label="Search">'+ic('search')+'</button>'+
+  '<button class="cart-btn" data-act="cart-open" aria-label="Open cart">'+ic('bag')+'<span>Cart</span><b id="cartCount">0</b></button>'+
+'</div></header>'+
+'<main>'+
+ '<section class="hero" id="home"><div class="wrap">'+
+  '<div><div class="eyebrow">Product catalogue &middot; Prices in KSh</div>'+
+  '<h1>The full BF SUMA range, in eight product lines.</h1>'+
+  '<p class="lede">Immune boosters, premium selections, joint and heart care, digestive health, skincare and more. Pick a line on the pinwheel or from the bar below.</p>'+
+  '<div class="cta"><button class="btn" data-act="shop">Shop all products</button><button class="btn ghost" data-act="go-member">Become a member</button></div></div>'+
+  '<div class="wheel">'+wheelHTML()+'<p class="wheel-label" id="wheelLabel"></p></div>'+
+ '</div></section>'+
+ '<nav class="chips" id="chips" aria-label="Product lines"><div class="wrap"><div class="scroll" id="chipRow"></div></div></nav>'+
+ '<div id="grid"></div>'+
+ '<section class="member" id="member"></section>'+
+'</main>'+
+'<footer id="foot"></footer>'+
+'<div class="scrim" id="scrim" data-act="close-all" hidden></div>'+
+'<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Cart">'+
+  '<div class="drawer-h"><h2>Your cart</h2><button class="icon-btn" data-act="close-all" aria-label="Close cart">'+ic('close')+'</button></div>'+
+  '<div class="drawer-body" id="cartItems"></div>'+
+  '<div class="drawer-f" id="cartFoot" hidden>'+
+    '<div class="total"><span>Total</span><span class="price" id="cartTotal"></span></div>'+
+    '<div class="two"><input id="cName" placeholder="Your name" autocomplete="name" aria-label="Your name"><input id="cPhone" placeholder="Phone number" inputmode="tel" autocomplete="tel" aria-label="Phone number"></div>'+
+    '<input id="cLoc" placeholder="Delivery location" autocomplete="street-address" aria-label="Delivery location">'+
+    '<div class="pay" id="payBox"></div>'+
+    '<input id="cCode" placeholder="M-Pesa confirmation code (after you pay)" autocomplete="off" autocapitalize="characters" aria-label="M-Pesa confirmation code">'+
+    '<a class="btn" id="waBtn" target="_blank" rel="noopener" hidden>Send order on WhatsApp</a>'+
+    '<p class="note" id="waNote" hidden></p>'+
+    '<button class="btn ghost" data-act="copy-order">Copy order text</button>'+
+    '<button class="btn ghost" id="recBtn" data-act="record-from-cart" hidden>Record as a sale (private)</button>'+
+    '<textarea id="orderTa" rows="6" readonly hidden aria-label="Order text"></textarea>'+
+  '</div>'+
+'</aside>'+
+'<div class="ov" id="ov" hidden></div>'+
+'<div class="toast" id="toast" role="status" aria-live="polite"></div>'+
+'<div class="adminbar" id="adminbar" hidden></div>'+
+'<input type="file" id="file" accept="image/*" hidden>';
+}
+
+/* ---------- renderers ---------- */
+function renderNotice(){const n=$('#notice'),t=(S.settings.notice||'').trim();n.hidden=!t;n.textContent=t;}
+function renderChips(){
+  const v=visible();
+  $('#chipRow').innerHTML='<button class="chip" data-act="cat" data-cat="all" aria-pressed="'+(ui.cat==='all')+'">All <small>'+v.length+'</small></button>'+
+    CATS.map(c=>'<button class="chip" style="--c:'+c.c+'" data-act="cat" data-cat="'+c.id+'" aria-pressed="'+(ui.cat===c.id)+'"><i></i>'+esc(c.name)+' <small>'+v.filter(p=>p.cat===c.id).length+'</small></button>').join('');
+}
+function cardHTML(p,showCat){
+  const c=catById[p.cat]||CATS[0];
+  const media=p.img?'<img src="/images/'+esc(p.img)+'.webp" alt="'+esc(p.name)+'" loading="lazy" decoding="async">':'<span class="ph" aria-hidden="true">'+mark()+'</span>'+(ui.edit?'<span class="ph-cta">Drop a photo here</span>':'');
+  const tools=ui.edit?'<div class="tools"><button data-act="photo" data-id="'+p.id+'" aria-label="Change photo" title="Change photo">'+ic('camera',16)+'</button><button data-act="edit" data-id="'+p.id+'" aria-label="Edit product" title="Edit product">'+ic('pencil',16)+'</button><button data-act="toggle-hide" data-id="'+p.id+'" aria-label="'+(p.hidden?'Show in store':'Hide from store')+'" title="'+(p.hidden?'Show in store':'Hide from store')+'">'+ic(p.hidden?'eye':'eyeoff',16)+'</button></div>':'';
+  return '<article class="card'+(p.hidden?' is-hidden':'')+'" style="--c:'+c.c+'">'+
+    (p.hidden?'<span class="badge">Hidden</span>':'')+tools+
+    '<div class="media" data-drop="'+p.id+'" data-act="'+(ui.edit?'edit':'open')+'" data-id="'+p.id+'" tabindex="0" role="button" aria-label="'+(ui.edit?'Edit ':'View ')+esc(p.name)+'">'+media+'</div>'+
+    '<div class="info">'+(showCat?'<span class="cat-tag">'+esc(c.name)+'</span>':'')+
+    '<h3 class="name" data-act="'+(ui.edit?'edit':'open')+'" data-id="'+p.id+'">'+esc(p.name)+'</h3>'+
+    '<div class="buy"><div class="price">'+priceHTML(p.price)+'</div><button class="add" data-act="add" data-id="'+p.id+'">Add to cart</button></div></div></article>';
+}
+function sectionHTML(c,list){
+  const add=ui.edit?'<button class="btn small ghost" data-act="addprod" data-cat="'+c.id+'">+ Add product</button>':'';
+  return '<section class="sec" id="cat-'+c.id+'" style="--c:'+c.c+'"><div class="wrap"><div class="sec-head">'+
+    '<svg class="mark" viewBox="-4 -108 64 100" aria-hidden="true"><use href="#blade" fill="currentColor"/></svg>'+
+    '<div class="meta"><h2>'+esc(c.name)+'</h2><p>'+esc(c.blurb)+'</p></div>'+
+    '<span class="count">'+list.length+' product'+(list.length===1?'':'s')+'</span>'+add+'</div>'+
+    (list.length?'<div class="grid">'+list.map(p=>cardHTML(p,false)).join('')+'</div>':'<p class="empty-line">No products in this line yet.</p>')+
+    '</div></section>';
+}
+function renderGrid(){
+  const q=ui.q.trim().toLowerCase(),g=$('#grid');
+  if(q){
+    const list=visible().filter(p=>p.name.toLowerCase().includes(q)||(catById[p.cat]?catById[p.cat].name.toLowerCase().includes(q):false));
+    g.innerHTML='<section class="sec"><div class="wrap"><div class="sec-head"><div class="meta"><h2>Results for “'+esc(ui.q.trim())+'”</h2></div><span class="count">'+list.length+' product'+(list.length===1?'':'s')+'</span><button class="btn small ghost" data-act="clear-search">Clear search</button></div>'+
+      (list.length?'<div class="grid">'+list.map(p=>cardHTML(p,true)).join('')+'</div>':'<p class="empty-line">Nothing matches that search. Try another name or product line.</p>')+'</div></section>';
+    return;
+  }
+  const cats=ui.cat==='all'?CATS:CATS.filter(c=>c.id===ui.cat);
+  const v=visible();
+  g.innerHTML=cats.map(c=>sectionHTML(c,v.filter(p=>p.cat===c.id))).join('');
+}
+function renderMember(){
+  const p=S.products.find(x=>x.cat==='member'),el=$('#member');
+  if(!p||(p.hidden&&!ui.edit)){el.innerHTML='';return;}
+  el.innerHTML='<div class="wrap"><div class="box"><div><h2>Become a member</h2><p>Registration fee for new BF SUMA members.</p></div>'+
+    '<div class="row"><div class="price">'+priceHTML(p.price)+'</div><button class="btn" data-act="add" data-id="'+p.id+'">Add to cart</button>'+
+    (ui.edit?'<div class="tools"><button data-act="edit" data-id="'+p.id+'" aria-label="Edit registration fee">'+ic('pencil',16)+'</button></div>':'')+'</div></div></div>';
+}
+function renderFoot(){
+  const s=S.settings,rows=[];
+  if(s.whatsapp)rows.push(['WhatsApp',fmtWa(s.whatsapp)]);
+  if(s.phone)rows.push(['Phone',s.phone]);
+  if(s.email)rows.push(['Email',s.email]);
+  if(s.location)rows.push(['Location',s.location]);
+  $('#foot').innerHTML='<div class="wrap"><div><img src="'+LOGO+'" alt="BF SUMA"><p style="margin-top:14px">Prices are in Kenya shillings (KSh).</p></div>'+
+    (rows.length?'<dl>'+rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl>':'')+'</div>';
+}
+function renderAll(){renderNotice();renderChips();renderGrid();renderMember();renderFoot();renderCart();renderAdmin();}
+
+/* ---------- cart ---------- */
+function cartLines(){
+  const out=[];
+  Object.keys(ui.cart).forEach(id=>{const p=prod(id),q=ui.cart[id];if(p&&!p.hidden&&q>0)out.push({p:p,qty:q});});
+  return out;
+}
+const cartTotal=L=>L.reduce((a,l)=>a+l.p.price*l.qty,0);
+function orderText(){
+  const L=cartLines();let t='New order from the BF SUMA store\n\n';
+  L.forEach(l=>{t+=l.qty+' x '+l.p.name+' - KSh '+fmt(l.p.price*l.qty)+'\n';});
+  t+='\nTotal: KSh '+fmt(cartTotal(L))+'\nPayment: M-Pesa';
+  if(ui.cust.code)t+='\nM-Pesa code: '+ui.cust.code;
+  if(ui.cust.name)t+='\n\nName: '+ui.cust.name;
+  if(ui.cust.phone)t+='\nPhone: '+ui.cust.phone;
+  if(ui.cust.loc)t+='\nDelivery location: '+ui.cust.loc;
+  return t;
+}
+function renderCart(){
+  const L=cartLines(),count=L.reduce((a,l)=>a+l.qty,0);
+  $('#cartCount').textContent=count;
+  const items=$('#cartItems');
+  if(!L.length){items.innerHTML='<div class="empty"><p>Your cart is empty.</p><button class="btn ghost small" data-act="close-all">Keep browsing</button></div>';}
+  else items.innerHTML=L.map(l=>{
+    const c=catById[l.p.cat]||{c:'#888'};
+    return '<div class="line" style="--c:'+c.c+'"><div class="thumb">'+(l.p.img?'<img src="/images/'+esc(l.p.img)+'.webp" alt="">':mark())+'</div><div><div class="nm">'+esc(l.p.name)+'</div>'+
+      '<div class="row"><div class="stepper"><button data-act="qty-dec" data-id="'+l.p.id+'" aria-label="Decrease quantity">−</button><output>'+l.qty+'</output><button data-act="qty-inc" data-id="'+l.p.id+'" aria-label="Increase quantity">+</button></div><div class="price">'+priceHTML(l.p.price*l.qty)+'</div></div>'+
+      '<div style="margin-top:6px"><button class="rm" data-act="rm" data-id="'+l.p.id+'">Remove</button></div></div></div>';
+  }).join('');
+  $('#cartFoot').hidden=!L.length;
+  $('#cartTotal').innerHTML=priceHTML(cartTotal(L));
+  updateOrderLinks();
+}
+function renderPay(){
+  const m=S.settings.mpesa||{},total=cartTotal(cartLines()),num=String(m.number||'').trim();
+  const type=m.type==='till'||m.type==='send'?m.type:'paybill';
+  const row=(label,val)=>'<div class="pay-row"><div><small>'+esc(label)+'</small><b>'+esc(val)+'</b></div><button class="copy" data-act="copy-val" data-v="'+esc(val)+'">Copy</button></div>';
+  let body;
+  if(!num){
+    body='<p class="note">'+(ui.canEdit?'Add your M-Pesa details in Store settings (Edit store, then Store settings) and they will show here.':'M-Pesa payment details are coming soon. Send your order on WhatsApp and the seller will reply with how to pay.')+'</p>';
+  }else{
+    const steps=type==='till'?'On your phone open M-Pesa, choose Lipa na M-Pesa, then Buy Goods and Services.':type==='send'?'On your phone open M-Pesa, then choose Send Money.':'On your phone open M-Pesa, choose Lipa na M-Pesa, then Pay Bill.';
+    body='<p class="pay-steps">'+steps+'</p>'+
+      row(type==='till'?'Till number':type==='send'?'Phone number':'Business number',num)+
+      (type==='paybill'&&m.account?row('Account number',m.account):'')+
+      row('Amount (KSh)',fmt(total))+
+      (m.name?'<p class="pay-steps">The name shown before you confirm should be <b>'+esc(m.name)+'</b>.</p>':'')+
+      '<p class="pay-steps">'+(m.note?esc(m.note)+' ':'')+'After paying, type the M-Pesa confirmation code below and send your order on WhatsApp.</p>';
+  }
+  $('#payBox').innerHTML='<div class="pay-h">Payment</div><div class="method"><i></i>M-Pesa<span>Mobile money</span></div><div class="paybox">'+body+'</div>';
+}
+async function copyVal(v){
+  try{await navigator.clipboard.writeText(v);toast('Copied '+v);}
+  catch(e){toast('Copy not available. Select the number and copy it.');}
+}
+function updateOrderLinks(){
+  renderPay();
+  $('#recBtn').hidden=!(ui.canEdit&&ui.db);
+  const num=String(S.settings.whatsapp||'').replace(/\D/g,''),wa=$('#waBtn'),note=$('#waNote');
+  if(num){wa.href='https://wa.me/'+num+'?text='+encodeURIComponent(orderText());wa.hidden=false;note.hidden=false;note.textContent='WhatsApp opens with your order ready. The order is sent when you press Send there.';}
+  else{wa.hidden=true;note.hidden=false;note.textContent=ui.canEdit?'Add a WhatsApp number in Store settings to let customers send orders in one tap. For now they can copy the order text.':'Copy your order text and send it to the seller.';}
+}
+function addToCart(id,n){ui.cart[id]=(ui.cart[id]||0)+(n||1);saveCart();renderCart();toast('Added to cart');}
+function openCart(){$('#drawer').classList.add('open');$('#drawer').setAttribute('aria-hidden','false');$('#scrim').hidden=false;document.body.classList.add('lock');$('#cName').value=ui.cust.name||'';$('#cPhone').value=ui.cust.phone||'';$('#cLoc').value=ui.cust.loc||'';$('#cCode').value=ui.cust.code||'';renderCart();}
+function closeAll(){$('#drawer').classList.remove('open');$('#drawer').setAttribute('aria-hidden','true');$('#scrim').hidden=true;if($('#ov').hidden)document.body.classList.remove('lock');}
+
+/* ---------- overlays ---------- */
+function showOv(html,cls){const ov=$('#ov');ov.innerHTML='<div class="sheet '+(cls||'')+'" role="dialog" aria-modal="true">'+html+'</div>';ov.hidden=false;document.body.classList.add('lock');const f=ov.querySelector('[autofocus]')||ov.querySelector('input,select,textarea,button');if(f)f.focus();}
+function hideOv(){const ov=$('#ov');ov.hidden=true;ov.innerHTML='';ui.ctx=null;if(!$('#drawer').classList.contains('open'))document.body.classList.remove('lock');}
+function mediaHTML(p,c){return p.img?'<img src="/images/'+esc(p.img)+'.webp" alt="'+esc(p.name)+'">':'<span class="ph" aria-hidden="true">'+mark()+'</span>';}
+function openDetail(id){
+  const p=prod(id);if(!p)return;const c=catById[p.cat]||CATS[0];ui.dq=1;ui.ctx={type:'detail',id:id};
+  showOv('<button class="icon-btn x" data-act="close-ov" aria-label="Close">'+ic('close')+'</button><div class="detail" style="--c:'+c.c+'"><div class="media">'+mediaHTML(p)+'</div><div class="d-info"><span class="cat-tag">'+esc(c.name)+'</span><h2>'+esc(p.name)+'</h2><div class="price">'+priceHTML(p.price)+'</div>'+
+    (p.desc?'<p class="desc">'+esc(p.desc).replace(/\n/g,'<br>')+'</p>':'')+
+    '<div class="d-buy"><div class="stepper"><button data-act="d-dec" aria-label="Decrease quantity">−</button><output id="dQty">1</output><button data-act="d-inc" aria-label="Increase quantity">+</button></div><button class="btn" data-act="d-add" data-id="'+p.id+'">Add to cart</button></div></div></div>');
+}
+function editHTML(w,isNew){
+  const c=catById[w.cat]||CATS[0];
+  const opts=CATS.map(x=>'<option value="'+x.id+'"'+(x.id===w.cat?' selected':'')+'>'+esc(x.name)+'</option>').join('');
+  const isMember=w.cat==='member';
+  return '<div class="sheet-h"><h2>'+(isNew?'New product':'Edit product')+'</h2><button class="icon-btn" data-act="close-ov" aria-label="Close">'+ic('close')+'</button></div>'+
+  '<div class="edit-grid"><div class="edit-photo"><div class="media" id="ePhoto" style="--c:'+c.c+'">'+mediaHTML(w)+'</div>'+
+    '<div class="row"><button class="btn small" data-act="modal-photo">'+(w.img?'Replace photo':'Upload photo')+'</button>'+(w.img?'<button class="btn small ghost" data-act="modal-rmimg">Remove</button>':'')+'</div>'+
+    '<p class="hint">JPG, PNG or WebP. Large photos are resized for you.</p></div>'+
+  '<div class="fields">'+
+    '<label class="field">Product name<input id="eName" value="'+esc(w.name)+'" autofocus></label>'+
+    '<label class="field">Selling price (KSh)<input id="ePrice" inputmode="decimal" value="'+(w.price?Number(w.price).toFixed(2):'')+'" placeholder="0.00"></label>'+
+    (ui.db?'<label class="field">PV per item <span class="opt">private, never shown in the store</span><input id="ePv" inputmode="decimal" value="'+(pvOf(w.id)||'')+'" placeholder="0"></label>':'')+
+    (isMember?'':'<label class="field">Product line<select id="eCat">'+opts+'</select></label>'+
+    '<label class="field"><span>Description <span class="opt">optional</span></span><textarea id="eDesc" rows="4">'+esc(w.desc||'')+'</textarea></label>')+
+    '<label class="check"><input type="checkbox" id="eShow"'+(w.hidden?'':' checked')+'> Show in store</label>'+
+    '<p class="err" id="eErr" hidden></p></div></div>'+
+  '<div class="sheet-f">'+(isNew||isMember?'':'<button class="btn small ghost danger" id="delBtn" data-act="del-prod">Delete product</button>')+'<span class="sp"></span><button class="btn ghost" data-act="close-ov">Cancel</button><button class="btn" data-act="save-prod">Save</button></div>';
+}
+function openEdit(id,isNew){
+  const p=prod(id);if(!p)return;
+  ui.ctx={type:'edit',id:id,isNew:!!isNew,w:JSON.parse(JSON.stringify(p))};
+  showOv(editHTML(ui.ctx.w,!!isNew));
+}
+function refreshEditPhoto(){
+  const w=ui.ctx&&ui.ctx.w;if(!w)return;
+  $('#ePhoto').innerHTML=mediaHTML(w);
+  const row=$('.edit-photo .row');
+  row.innerHTML='<button class="btn small" data-act="modal-photo">'+(w.img?'Replace photo':'Upload photo')+'</button>'+(w.img?'<button class="btn small ghost" data-act="modal-rmimg">Remove</button>':'');
+}
+function saveProd(){
+  const x=ui.ctx;if(!x||x.type!=='edit')return;
+  const name=$('#eName').value.trim(),raw=$('#ePrice').value.replace(/,/g,'').trim(),price=parseFloat(raw),err=$('#eErr');
+  if(!name){err.hidden=false;err.textContent='Enter a product name.';return;}
+  if(!isFinite(price)||price<0){err.hidden=false;err.textContent='Enter the selling price as a number, for example 2281.50.';return;}
+  const p=prod(x.id),catEl=$('#eCat'),descEl=$('#eDesc');
+  p.name=name;p.price=Math.round(price*100)/100;
+  if(catEl)p.cat=catEl.value;
+  if(descEl){const d=descEl.value.trim();if(d)p.desc=d;else delete p.desc;}
+  p.hidden=!$('#eShow').checked;if(!p.hidden)delete p.hidden;
+  if(x.w.img)p.img=x.w.img;else delete p.img;
+  if(ui.db&&$('#ePv')){const pvv=parseFloat($('#ePv').value.replace(/,/g,''));savePv(p.id,isFinite(pvv)&&pvv>0?pvv:0);}
+  delete p.isNew;hideOv();markDirty();renderChips();renderGrid();renderMember();renderCart();
+}
+function openSettings(){
+  const s=S.settings,mp=s.mpesa||{};ui.ctx={type:'settings'};
+  showOv('<div class="sheet-h"><h2>Store settings</h2><button class="icon-btn" data-act="close-ov" aria-label="Close">'+ic('close')+'</button></div>'+
+  '<div class="sheet-b">'+
+   '<label class="field">WhatsApp number for orders<input id="sWa" inputmode="tel" value="'+esc(s.whatsapp)+'" placeholder="2547XXXXXXXX" autofocus><span class="hint">Country code first, digits only. Customers send their cart to this number.</span></label>'+
+   '<label class="field">Phone shown in the footer<input id="sPhone" value="'+esc(s.phone)+'"></label>'+
+   '<label class="field">Email shown in the footer<input id="sEmail" value="'+esc(s.email)+'"></label>'+
+   '<label class="field">Location shown in the footer<input id="sLoc" value="'+esc(s.location)+'"></label>'+
+   '<label class="field">Announcement bar <span class="opt">optional</span><input id="sNotice" value="'+esc(s.notice)+'" placeholder="For example: Delivery within Nairobi"></label>'+
+   '<h3 class="set-h">M-Pesa payment</h3>'+
+   '<p class="hint">Shown to customers in the cart. Leave the number empty until you have your details.</p>'+
+   '<label class="field">How customers pay<select id="sMpType"><option value="paybill"'+(mp.type!=='till'&&mp.type!=='send'?' selected':'')+'>Paybill</option><option value="till"'+(mp.type==='till'?' selected':'')+'>Till number (Buy Goods)</option><option value="send"'+(mp.type==='send'?' selected':'')+'>Send Money to a phone number</option></select></label>'+
+   '<label class="field">Paybill, till or phone number<input id="sMpNum" inputmode="numeric" value="'+esc(mp.number||'')+'"></label>'+
+   '<label class="field">Account number <span class="opt">Paybill only</span><input id="sMpAcc" value="'+esc(mp.account||'')+'"></label>'+
+   '<label class="field">Name shown on M-Pesa <span class="opt">optional</span><input id="sMpName" value="'+esc(mp.name||'')+'"></label>'+
+   '<label class="field">Extra instructions <span class="opt">optional</span><textarea id="sMpNote" rows="2">'+esc(mp.note||'')+'</textarea></label>'+
+  '</div><div class="sheet-f"><span class="sp"></span><button class="btn ghost" data-act="close-ov">Cancel</button><button class="btn" data-act="save-settings">Save</button></div>','narrow');
+}
+function saveSettings(){
+  S.settings={whatsapp:$('#sWa').value.replace(/\D/g,''),phone:$('#sPhone').value.trim(),email:$('#sEmail').value.trim(),location:$('#sLoc').value.trim(),notice:$('#sNotice').value.trim(),
+    mpesa:{type:$('#sMpType').value,number:$('#sMpNum').value.trim(),account:$('#sMpAcc').value.trim(),name:$('#sMpName').value.trim(),note:$('#sMpNote').value.trim()}};
+  hideOv();markDirty();renderNotice();renderFoot();updateOrderLinks();
+}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg,sticky){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);if(!sticky)toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ---------- admin ---------- */
+function markDirty(){ui.changes++;renderAdmin();}
+function renderAdmin(){
+  const b=$('#adminbar');
+  if(!ui.canEdit){b.hidden=true;return;}
+  b.hidden=false;
+  const n=ui.changes;
+  const led=ui.db?'<button class="btn small ghost" data-act="ledger">Sales &amp; PV</button>':'';
+  if(!ui.edit&&!n){b.innerHTML='<div class="ab" style="padding:8px"><button class="btn small" data-act="toggle-edit">'+ic('pencil',15)+' Edit store</button>'+led+'</div>';return;}
+  const label=n?n+' unpublished change'+(n>1?'s':''):'No changes yet';
+  b.innerHTML='<div class="ab"><span class="ab-t"><b>'+(ui.edit?'Editing store':'Preview')+'</b><small>'+label+'</small></span>'+
+    (ui.edit?'<button class="btn small ghost" data-act="settings">Store settings</button>'+led+'<button class="btn small ghost" data-act="toggle-edit">Preview</button>':'<button class="btn small ghost" data-act="toggle-edit">Keep editing</button>')+
+    (n?'<button class="btn small ghost" data-act="discard">Discard</button>':'')+
+    '<button class="btn small" data-act="publish"'+(n?'':' disabled')+'>Publish changes</button></div>';
+}
+function toggleEdit(){ui.edit=!ui.edit;renderChips();renderGrid();renderMember();renderAdmin();}
+function buildDoc(){
+  const json=JSON.stringify(S).replace(/</g,'\\u003c');
+  const css=document.getElementById('css').textContent;
+  const js=document.getElementById('app-js').textContent;
+  const reset=':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+reset+'</style></head><body>'+
+    '<title>BF SUMA Store</title><meta name="claude:viewport-fit-sides" content="cover">'+
+    '<link id="gf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Figtree:wght@400;500;600&display=swap">'+
+    '<style id="css">'+css+'</style><div id="app"></div>'+
+    '<script id="state" type="application/json">'+json+'<'+'/script>'+
+    '<script id="app-js">'+js+'<'+'/script></body></html>';
+}
+async function publish(){
+  if(!ui.art||!ui.changes||ui.publishing)return;
+  ui.publishing=true;toast('Publishing…',true);
+  try{await ui.art.publish(buildDoc());ui.changes=0;toast('Published');}
+  catch(e){
+    ui.publishing=false;const code=e&&e.code;
+    if(code==='conflict')toast('A newer version was published, so the page is reloading. Re-apply your last edits.');
+    else if(code==='not_writer'||code==='not_granted'){ui.canEdit=false;ui.edit=false;renderAll();toast('You can view this store but not publish changes.');}
+    else if(code==='too_large')toast('The store is too large to publish. Remove some photos or text.');
+    else if(code==='rate_limited')toast('Publishing too often. Wait a moment and try again.');
+    else toast('Publishing failed. Your edits are still here, so try again.');
+  }
+}
+function discard(){S=JSON.parse(stateEl.textContent);ui.changes=0;ui.edit=false;renderAll();toast('Changes discarded');}
+
+/* ---------- photos ---------- */
+async function shrink(file){
+  if(file.type==='image/svg+xml')return file;
+  let bmp;
+  try{bmp=await createImageBitmap(file);}
+  catch(e){bmp=await new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u;});}
+  const W=bmp.width||bmp.naturalWidth,H=bmp.height||bmp.naturalHeight,k=Math.min(1,1100/Math.max(W,H));
+  const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(W*k));cv.height=Math.max(1,Math.round(H*k));
+  cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+  let b=await new Promise(r=>cv.toBlob(r,'image/webp',.9));
+  if(!b||b.type!=='image/webp')b=await new Promise(r=>cv.toBlob(r,'image/png'));
+  return b;
+}
+async function handleFile(f,target){
+  if(!ui.assets){toast('Photo upload is not available here.');return;}
+  if(!f||!/^image\//.test(f.type)){toast('Choose an image file.');return;}
+  toast('Uploading photo…',true);
+  try{
+    const blob=await shrink(f),r=await ui.assets.upload(blob);
+    if(target&&target.modal){if(ui.ctx&&ui.ctx.w){ui.ctx.w.img=r.id;refreshEditPhoto();}}
+    else if(target){const p=prod(target.id);if(p){p.img=r.id;markDirty();renderGrid();renderMember();renderCart();}}
+    toast('Photo added');
+  }catch(e){
+    const c=e&&e.code;
+    toast(c==='too_large'?'That photo is too large.':c==='unsupported_type'?'Use a JPG, PNG or WebP photo.':c==='quota_or_state'?'Photo storage is full for this store.':c==='rate_limited'?'Too many uploads. Wait a moment.':'Could not upload that photo. Try a JPG or PNG.');
+  }
+}
+
+/* ---------- private sales, PV and receipts (owner only, kept in the private db) ---------- */
+const r1=n=>Math.round((Number(n)||0)*10)/10;
+const fmtPv=n=>r1(n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:1});
+const pad=(n,l)=>String(n).padStart(l||2,'0');
+const clone=o=>JSON.parse(JSON.stringify(o));
+function fmtWa(n){const d=String(n||'').replace(/\D/g,'');return d.length===12&&d.indexOf('254')===0?'+254 '+d.slice(3,6)+' '+d.slice(6):'+'+d;}
+const fmtDate=ts=>new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const monthKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1);};
+const monthLabel=k=>new Date(+k.slice(0,4),+k.slice(5,7)-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+const toLocalInput=ts=>{const d=new Date(ts);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16);};
+const P=()=>'data/users/'+ui.uid;
+const salesCol=()=>ui.db.doc(P()+'/books').collection('sales');
+const saleTotals=s=>({kes:(s.items||[]).reduce((a,i)=>a+i.price*i.qty,0),pv:r1((s.items||[]).reduce((a,i)=>a+(i.pv||0)*i.qty,0))});
+const pvOf=id=>Number(ui.pv[id])||0;
+let pvQueue=Promise.resolve();
+function savePv(id,v){
+  if(v)ui.pv[id]=v;else delete ui.pv[id];
+  const snap=clone(ui.pv);
+  pvQueue=pvQueue.then(()=>ui.db.doc(P()+'/pv').set({map:snap})).catch(()=>toast('Could not save PV values. Try again.'));
+  return pvQueue;
+}
+async function loadPrivate(){
+  try{
+    const got=await Promise.all([ui.db.doc(P()+'/profile').get(),ui.db.doc(P()+'/pv').get()]);
+    if(got[0].exists)ui.profile=clone(got[0].data());
+    if(got[1].exists)ui.pv=clone((got[1].data()||{}).map||{});
+    updateOrderLinks();
+    const slow=setTimeout(()=>{if(!ui.salesLoaded){ui.salesSlow=true;if(ui.ctx&&ui.ctx.type==='ledger')renderLedger();}},10000);
+    salesCol().orderBy('ts','desc').limit(1000).onSnapshot(snap=>{
+      clearTimeout(slow);ui.salesLoaded=true;ui.salesSlow=false;ui.salesErr='';
+      ui.sales=snap.docs.map(d=>Object.assign({id:d.id},clone(d.data())));
+      if(ui.ctx&&ui.ctx.type==='ledger')renderLedger();
+    },err=>{clearTimeout(slow);ui.salesErr=(err&&err.code)||'unavailable';if(ui.ctx&&ui.ctx.type==='ledger')renderLedger();});
+  }catch(e){ui.salesErr='unavailable';}
+}
+function receiptText(d,withId){
+  const t=saleTotals(d);
+  let s='BF SUMA - SALES RECEIPT\n\nReceipt no: '+d.receipt+'\nDate: '+fmtDate(d.ts)+'\nSold by: '+(ui.profile.sellerName||'')+'\n';
+  if(withId&&ui.profile.memberId)s+='BF SUMA ID: '+ui.profile.memberId+'\n';
+  s+='\nCustomer: '+(d.customer||'-')+'\n';
+  if(d.phone)s+='Phone: '+d.phone+'\n';
+  if(d.loc)s+='Location: '+d.loc+'\n';
+  s+='\n------------------------------\n';
+  (d.items||[]).forEach(i=>{s+=i.qty+' x '+i.name+'\n    KSh '+fmt(i.price*i.qty)+'  |  '+fmtPv((i.pv||0)*i.qty)+' PV\n';});
+  s+='------------------------------\nTotal: KSh '+fmt(t.kes)+'\nTotal PV: '+fmtPv(t.pv)+'\nStatus: '+(d.status==='confirmed'?'Confirmed with BF SUMA':'Pending confirmation')+'\n';
+  if(d.note)s+='\nNote: '+d.note+'\n';
+  return s;
+}
+function nextReceipt(ts){
+  const d=new Date(ts),day=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+  let n=0;ui.sales.forEach(s=>{const m=/^R(\d{8})-(\d+)$/.exec(s.receipt||'');if(m&&m[1]===day)n=Math.max(n,+m[2]);});
+  return 'R'+day+'-'+pad(n+1,3);
+}
+/* ledger */
+function openLedger(){ui.ctx={type:'ledger'};renderLedger(true);}
+function renderLedger(first){
+  const months=[];ui.sales.forEach(s=>{const k=monthKey(s.ts);if(months.indexOf(k)<0)months.push(k);});
+  if(ui.salesMonth&&months.indexOf(ui.salesMonth)<0)ui.salesMonth='';
+  const list=ui.salesMonth?ui.sales.filter(s=>monthKey(s.ts)===ui.salesMonth):ui.sales;
+  let kes=0,pv=0,cpv=0;list.forEach(s=>{const t=saleTotals(s);kes+=t.kes;pv+=t.pv;if(s.status==='confirmed')cpv+=t.pv;});
+  const body=
+   '<p class="priv">Private. Only you can see this page. Customers never see PV or this list.</p>'+
+   (ui.salesErr?'<p class="warn">Sales could not be loaded ('+esc(ui.salesErr)+'). Reload the page and try again.</p>':'')+
+   (!ui.salesLoaded&&!ui.salesErr?'<p class="note">'+(ui.salesSlow?'Still trying to reach your sales. They may be out of date.':'Loading your sales…')+'</p>':'')+
+   '<div class="stats"><div class="stat"><span>Sales</span><b>'+list.length+'</b></div><div class="stat"><span>Sales value</span><b>KSh '+fmt(kes)+'</b></div><div class="stat"><span>Total PV</span><b>'+fmtPv(pv)+'</b></div><div class="stat"><span>PV confirmed</span><b>'+fmtPv(cpv)+'</b></div><div class="stat"><span>PV pending</span><b>'+fmtPv(pv-cpv)+'</b></div></div>'+
+   '<div class="bar"><label class="field">Period<select id="mFilter"><option value="">All time</option>'+months.map(k=>'<option value="'+k+'"'+(k===ui.salesMonth?' selected':'')+'>'+monthLabel(k)+'</option>').join('')+'</select></label><span class="sp"></span>'+
+   (ui.dl?'<button class="btn small ghost" data-act="export-csv"'+(list.length?'':' disabled')+'>Download CSV</button>':'')+
+   '<button class="btn small ghost" data-act="my-details">My details</button><button class="btn small" data-act="new-sale">+ New sale</button></div>'+
+   (list.length?'<div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Customer</th><th>Items</th><th class="num">KSh</th><th class="num">PV</th><th>Status</th><th></th></tr></thead><tbody>'+
+     list.map(s=>{const t=saleTotals(s);return '<tr><td><b>'+esc(s.receipt)+'</b><small>'+fmtDate(s.ts)+'</small></td><td>'+esc(s.customer||'-')+(s.phone?'<small>'+esc(s.phone)+'</small>':'')+'</td><td>'+esc((s.items||[]).map(i=>i.qty+' x '+i.name).join(', '))+'</td><td class="num">'+fmt(t.kes)+'</td><td class="num">'+fmtPv(t.pv)+'</td><td><button class="link" data-act="toggle-status" data-id="'+s.id+'" title="Change status">'+(s.status==='confirmed'?'Confirmed':'Pending')+'</button></td><td><div class="acts"><button class="btn small ghost" data-act="receipt" data-id="'+s.id+'">Receipt</button><button class="btn small ghost" data-act="edit-sale" data-id="'+s.id+'">Edit</button><button class="btn small ghost danger" data-act="del-sale" data-id="'+s.id+'">Delete</button></div></td></tr>';}).join('')+
+     '</tbody></table></div>':(ui.salesLoaded?'<p class="empty-line">No sales recorded'+(ui.salesMonth?' for this period':' yet')+'. Press New sale to add one, or use “Record as a sale” in the cart.</p>':''));
+  const html='<div class="sheet-h"><h2>Sales &amp; PV</h2><button class="icon-btn" data-act="close-ov" aria-label="Close">'+ic('close')+'</button></div><div class="sheet-b">'+body+'</div>';
+  const ov=$('#ov');
+  if(first||ov.hidden||!ov.querySelector('.sheet.wide')){showOv(html,'wide');}
+  else{const sc=ov.querySelector('.sheet');const y=sc.scrollTop;sc.innerHTML=html;sc.scrollTop=y;}
+}
+function toggleStatus(id){
+  const s=ui.sales.find(x=>x.id===id);if(!s)return;
+  salesCol().doc(id).update({status:s.status==='confirmed'?'pending':'confirmed',updated:Date.now()}).catch(()=>toast('Could not update the status.'));
+}
+let delArm=null;
+function delSale(btn,id){
+  if(delArm===id){delArm=null;salesCol().doc(id).delete().then(()=>toast('Sale deleted')).catch(()=>toast('Could not delete that sale.'));}
+  else{delArm=id;btn.textContent='Click again';setTimeout(()=>{if(delArm===id){delArm=null;if(btn.isConnected)btn.textContent='Delete';}},3000);}
+}
+/* sale editor */
+function openSale(id,fromCart){
+  let s;
+  if(id){const f=ui.sales.find(x=>x.id===id);if(!f)return;s=clone(f);}
+  else{
+    s={id:null,ts:Date.now(),customer:'',phone:'',loc:'',note:'',status:'pending',items:[]};
+    if(fromCart){s.customer=ui.cust.name||'';s.phone=ui.cust.phone||'';s.loc=ui.cust.loc||'';if(ui.cust.code)s.note='M-Pesa code: '+ui.cust.code;
+      cartLines().forEach(l=>s.items.push({id:l.p.id,name:l.p.name,qty:l.qty,price:l.p.price,pv:pvOf(l.p.id)}));}
+  }
+  ui.ctx={type:'sale',s:s};renderSale(true);
+}
+function syncSale(){
+  const s=ui.ctx&&ui.ctx.s;if(!s||!$('#sCust'))return;
+  s.customer=$('#sCust').value.trim();s.phone=$('#sPh').value.trim();s.loc=$('#sLc').value.trim();s.note=$('#sNote').value.trim();
+  s.status=$('#sSt').value;const t=new Date($('#sDt').value).getTime();if(isFinite(t))s.ts=t;
+}
+function renderSale(first){
+  const s=ui.ctx.s,t=saleTotals(s);
+  const lowPv=s.items.filter(i=>!i.pv&&(prod(i.id)||{}).cat!=='member');
+  const opts=CATS.map(c=>'<optgroup label="'+esc(c.name)+'">'+S.products.filter(p=>p.cat===c.id).map(p=>'<option value="'+p.id+'">'+esc(p.name)+' - KSh '+fmt(p.price)+'</option>').join('')+'</optgroup>').join('')+
+    S.products.filter(p=>p.cat==='member').map(p=>'<option value="'+p.id+'">'+esc(p.name)+' - KSh '+fmt(p.price)+'</option>').join('');
+  const html='<div class="sheet-h"><h2>'+(s.id?'Edit sale':'Record a sale')+'</h2><button class="icon-btn" data-act="open-ledger" aria-label="Back to sales">'+ic('close')+'</button></div><div class="sheet-b">'+
+   '<div class="two"><label class="field">Customer name<input id="sCust" value="'+esc(s.customer)+'" autocomplete="off"></label><label class="field">Customer phone<input id="sPh" inputmode="tel" value="'+esc(s.phone)+'"></label></div>'+
+   '<div class="two"><label class="field">Location<input id="sLc" value="'+esc(s.loc)+'"></label><label class="field">Date and time<input id="sDt" type="datetime-local" value="'+toLocalInput(s.ts)+'"></label></div>'+
+   '<div>'+(s.items.length?s.items.map((i,n)=>'<div class="sl"><div>'+esc(i.name)+'<small>KSh '+fmt(i.price)+' each &middot; '+fmtPv(i.pv)+' PV each</small></div><div class="stepper"><button data-act="sale-dec" data-i="'+n+'" aria-label="Decrease quantity">−</button><output>'+i.qty+'</output><button data-act="sale-inc" data-i="'+n+'" aria-label="Increase quantity">+</button></div><button class="rm" data-act="sale-rm" data-i="'+n+'">Remove</button></div>').join(''):'<p class="note">No products yet. Choose one below.</p>')+'</div>'+
+   '<div class="bar"><label class="field" style="flex:1 1 220px;min-width:0">Add a product<select id="sAdd">'+opts+'</select></label><button class="btn small ghost" data-act="sale-add">Add</button></div>'+
+   (lowPv.length?'<p class="warn">PV is 0 for '+esc(lowPv.map(i=>i.name).join(', '))+'. Set the PV in the product editor (Edit store, then the pencil on the product) and it will apply to new sales.</p>':'')+
+   '<div class="sums"><span>Total KSh '+fmt(t.kes)+'</span><span>Total PV '+fmtPv(t.pv)+'</span></div>'+
+   '<label class="field">Status<select id="sSt"><option value="pending"'+(s.status!=='confirmed'?' selected':'')+'>Pending confirmation</option><option value="confirmed"'+(s.status==='confirmed'?' selected':'')+'>Confirmed with BF SUMA</option></select></label>'+
+   '<label class="field">Note <span class="opt">optional</span><textarea id="sNote" rows="2">'+esc(s.note)+'</textarea></label><p class="err" id="sErr" hidden></p></div>'+
+   '<div class="sheet-f"><span class="sp"></span><button class="btn ghost" data-act="open-ledger">Cancel</button><button class="btn" data-act="save-sale">Save sale</button></div>';
+  const ov=$('#ov');
+  if(first||ov.hidden){showOv(html,'');}
+  else{const sc=ov.querySelector('.sheet');const y=sc.scrollTop;sc.innerHTML=html;sc.scrollTop=y;}
+  if(first)ov.querySelector('.sheet').classList.remove('wide');
+}
+async function saveSale(btn){
+  syncSale();const s=ui.ctx.s,err=$('#sErr');
+  if(!s.items.length){err.hidden=false;err.textContent='Add at least one product.';return;}
+  const t=saleTotals(s);
+  const d={receipt:s.receipt||nextReceipt(s.ts),ts:s.ts,customer:s.customer,phone:s.phone,loc:s.loc,note:s.note,status:s.status,items:s.items,total:t.kes,totalPv:t.pv,updated:Date.now()};
+  const id=s.id||('s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+  btn.disabled=true;
+  try{await salesCol().doc(id).set(d);d.id=id;ui.lastSale=d;showReceipt(id);}
+  catch(e){btn.disabled=false;err.hidden=false;err.textContent=(e&&e.code==='quota_exceeded')?'Storage is full.':'Could not save the sale. Check your connection and try again.';}
+}
+/* receipt */
+function showReceipt(id){
+  const d=ui.sales.find(x=>x.id===id)||(ui.lastSale&&ui.lastSale.id===id?ui.lastSale:null);if(!d)return;
+  ui.ctx={type:'receipt',id:id,d:d};
+  showOv('<div class="sheet-h"><h2>Receipt '+esc(d.receipt)+'</h2><button class="icon-btn" data-act="open-ledger" aria-label="Back to sales">'+ic('close')+'</button></div><div class="sheet-b"><pre class="rcpt" id="rcText"></pre>'+
+   '<label class="check"><input type="checkbox" id="rcInc"'+(ui.rcInc===false?'':' checked')+'> Include my BF SUMA ID</label><p class="hint">Use this as your reference when you confirm the sale. Share it only with people you choose.</p></div>'+
+   '<div class="sheet-f"><button class="btn ghost" data-act="open-ledger">All sales</button><span class="sp"></span>'+(ui.dl?'<button class="btn ghost" data-act="rc-dl">Download</button>':'')+'<button class="btn" data-act="rc-copy">Copy receipt</button></div>','narrow');
+  paintReceipt();
+}
+function paintReceipt(){const c=ui.ctx;if(!c||c.type!=='receipt')return;$('#rcText').textContent=receiptText(c.d,$('#rcInc').checked);}
+async function rcCopy(){
+  const t=receiptText(ui.ctx.d,$('#rcInc').checked);
+  try{await navigator.clipboard.writeText(t);toast('Receipt copied');}
+  catch(e){const r=document.createRange();r.selectNodeContents($('#rcText'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);toast('Receipt selected. Copy it now.');}
+}
+async function rcDl(){
+  const d=ui.ctx.d;
+  try{await ui.dl.save({filename:'BF-SUMA-receipt-'+d.receipt+'.txt',data:receiptText(d,$('#rcInc').checked)});toast('Receipt saved');}
+  catch(e){if(!e||e.code!=='declined')toast('Could not save the file here. Use Copy receipt instead.');}
+}
+const csvCell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+async function exportCsv(){
+  const list=ui.salesMonth?ui.sales.filter(s=>monthKey(s.ts)===ui.salesMonth):ui.sales;
+  const rows=[['Receipt','Date','Customer','Phone','Location','Status','Items','Total KSh','Total PV']].concat(list.map(s=>{const t=saleTotals(s);return [s.receipt,fmtDate(s.ts),s.customer,s.phone,s.loc,s.status,(s.items||[]).map(i=>i.qty+' x '+i.name).join('; '),t.kes.toFixed(2),t.pv];}));
+  try{await ui.dl.save({filename:'bf-suma-sales-'+(ui.salesMonth||'all')+'.csv',data:'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')});toast('Sales saved');}
+  catch(e){if(!e||e.code!=='declined')toast('Could not save the file here.');}
+}
+/* my details */
+function openDetails(){
+  ui.ctx={type:'details'};
+  showOv('<div class="sheet-h"><h2>My details</h2><button class="icon-btn" data-act="open-ledger" aria-label="Back to sales">'+ic('close')+'</button></div><div class="sheet-b">'+
+   '<p class="priv">Private. Your member ID is never part of the public store page. It appears only on receipts you open, and you can leave it off each one.</p>'+
+   '<label class="field">Name on receipts<input id="dName" value="'+esc(ui.profile.sellerName||'')+'" autofocus></label>'+
+   '<label class="field">BF SUMA member ID<input id="dId" value="'+esc(ui.profile.memberId||'')+'" autocapitalize="characters" autocomplete="off"></label>'+
+   '<p class="hint">The WhatsApp number customers send orders to is public. Change it under Edit store, then Store settings.</p></div>'+
+   '<div class="sheet-f"><span class="sp"></span><button class="btn ghost" data-act="open-ledger">Cancel</button><button class="btn" data-act="save-details">Save</button></div>','narrow');
+}
+async function saveDetails(btn){
+  const p={sellerName:$('#dName').value.trim(),memberId:$('#dId').value.trim().toUpperCase()};
+  btn.disabled=true;
+  try{await ui.db.doc(P()+'/profile').set(p);ui.profile=p;toast('Details saved');openLedger();}
+  catch(e){btn.disabled=false;toast('Could not save your details. Try again.');}
+}
+
+/* ---------- events ---------- */
+function setCat(id){ui.cat=id;ui.q='';$('#q').value='';renderChips();renderGrid();$('#grid').scrollIntoView({behavior:'smooth',block:'start'});}
+function go(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+app.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');
+  if(!t){if(e.target.id==='ov')closeOv();return;}
+  const a=t.dataset.act,id=t.dataset.id;
+  if(a==='home'){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});}
+  else if(a==='cat')setCat(t.dataset.cat);
+  else if(a==='shop'){ui.cat='all';ui.q='';$('#q').value='';renderChips();renderGrid();go('grid');}
+  else if(a==='go-member')go('member');
+  else if(a==='search-toggle'){const s=$('#search');s.classList.toggle('open');if(s.classList.contains('open'))$('#q').focus();}
+  else if(a==='clear-search'){ui.q='';$('#q').value='';renderGrid();}
+  else if(a==='open')openDetail(id);
+  else if(a==='add')addToCart(id,1);
+  else if(a==='cart-open')openCart();
+  else if(a==='close-all')closeAll();
+  else if(a==='close-ov')closeOv();
+  else if(a==='qty-inc'){ui.cart[id]=(ui.cart[id]||0)+1;saveCart();renderCart();}
+  else if(a==='qty-dec'){ui.cart[id]=(ui.cart[id]||0)-1;if(ui.cart[id]<=0)delete ui.cart[id];saveCart();renderCart();}
+  else if(a==='rm'){delete ui.cart[id];saveCart();renderCart();}
+  else if(a==='copy-order')copyOrder();
+  else if(a==='copy-val')copyVal(t.dataset.v);
+  else if(a==='d-inc'){ui.dq=Math.min(99,ui.dq+1);$('#dQty').textContent=ui.dq;}
+  else if(a==='d-dec'){ui.dq=Math.max(1,ui.dq-1);$('#dQty').textContent=ui.dq;}
+  else if(a==='d-add'){addToCart(id,ui.dq);hideOv();}
+  else if(a==='toggle-edit')toggleEdit();
+  else if(a==='edit')openEdit(id,false);
+  else if(a==='photo'){ui.photoTarget={id:id};$('#file').click();}
+  else if(a==='modal-photo'){ui.photoTarget={modal:true};$('#file').click();}
+  else if(a==='modal-rmimg'){if(ui.ctx&&ui.ctx.w){delete ui.ctx.w.img;refreshEditPhoto();}}
+  else if(a==='toggle-hide'){const p=prod(id);if(p){if(p.hidden)delete p.hidden;else p.hidden=true;markDirty();renderChips();renderGrid();renderCart();}}
+  else if(a==='addprod'){const nid='x'+Date.now().toString(36);S.products.push({id:nid,cat:t.dataset.cat,name:'',price:0});openEdit(nid,true);}
+  else if(a==='save-prod')saveProd();
+  else if(a==='del-prod'){
+    if(t.dataset.armed){const i=S.products.findIndex(p=>p.id===ui.ctx.id);if(i>-1)S.products.splice(i,1);delete ui.cart[ui.ctx.id];saveCart();hideOv();markDirty();renderChips();renderGrid();renderCart();}
+    else{t.dataset.armed='1';t.textContent='Click again to delete';}
+  }
+  else if(a==='settings')openSettings();
+  else if(a==='save-settings')saveSettings();
+  else if(a==='publish')publish();
+  else if(a==='discard')discard();
+  else if(a==='ledger'||a==='open-ledger')openLedger();
+  else if(a==='new-sale')openSale(null,false);
+  else if(a==='record-from-cart'){closeAll();openSale(null,true);}
+  else if(a==='edit-sale')openSale(id,false);
+  else if(a==='del-sale')delSale(t,id);
+  else if(a==='toggle-status')toggleStatus(id);
+  else if(a==='receipt')showReceipt(id);
+  else if(a==='sale-inc'){syncSale();ui.ctx.s.items[+t.dataset.i].qty++;renderSale();}
+  else if(a==='sale-dec'){syncSale();const it=ui.ctx.s.items[+t.dataset.i];it.qty--;if(it.qty<1)ui.ctx.s.items.splice(+t.dataset.i,1);renderSale();}
+  else if(a==='sale-rm'){syncSale();ui.ctx.s.items.splice(+t.dataset.i,1);renderSale();}
+  else if(a==='sale-add'){syncSale();const p=prod($('#sAdd').value);if(p){const ex=ui.ctx.s.items.find(i=>i.id===p.id);if(ex)ex.qty++;else ui.ctx.s.items.push({id:p.id,name:p.name,qty:1,price:p.price,pv:pvOf(p.id)});renderSale();}}
+  else if(a==='save-sale')saveSale(t);
+  else if(a==='rc-copy')rcCopy();
+  else if(a==='rc-dl')rcDl();
+  else if(a==='export-csv')exportCsv();
+  else if(a==='my-details')openDetails();
+  else if(a==='save-details')saveDetails(t);
+});
+app.addEventListener('change',e=>{
+  if(e.target.id==='mFilter'){ui.salesMonth=e.target.value;renderLedger();}
+  else if(e.target.id==='rcInc'){ui.rcInc=e.target.checked;paintReceipt();}
+});
+function dropNewIfUnsaved(){const x=ui.ctx;if(x&&x.type==='edit'&&x.isNew){const i=S.products.findIndex(p=>p.id===x.id);if(i>-1)S.products.splice(i,1);}}
+function closeOv(){dropNewIfUnsaved();hideOv();}
+async function copyOrder(){
+  const t=orderText();
+  try{await navigator.clipboard.writeText(t);toast('Order text copied');}
+  catch(e){const ta=$('#orderTa');ta.hidden=false;ta.value=t;ta.focus();ta.select();toast('Select the text and copy it');}
+}
+app.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){
+    const t=e.target.closest('[role="button"][data-act]');
+    if(t&&t.tagName!=='BUTTON'){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(!$('#ov').hidden)closeOv();else closeAll();}
+  if(e.key==='Enter'&&ui.ctx&&ui.ctx.type==='edit'&&e.target.id==='eName'){e.preventDefault();saveProd();}
+});
+
+/* ---------- init ---------- */
+shell();
+renderAll();
+$('#q').addEventListener('input',e=>{
+  const had=!!ui.q.trim();ui.q=e.target.value;renderGrid();
+  if(!had&&ui.q.trim()&&window.scrollY<$('#grid').offsetTop-120)go('grid');
+});
+['cName','cPhone','cLoc','cCode'].forEach(id=>{
+  $('#'+id).addEventListener('input',e=>{const k=id==='cName'?'name':id==='cPhone'?'phone':id==='cCode'?'code':'loc';ui.cust[k]=e.target.value;saveCust();updateOrderLinks();});
+});
+const wl=$('#wheelLabel');
+const wheelDefault=()=>{const n=visible().length;wl.innerHTML='<b>'+CATS.length+' product lines</b> &middot; '+n+' products';};
+wheelDefault();
+const wheelOn=e=>{const b=e.target.closest('[data-wheel]');if(!b)return;const c=catById[b.dataset.wheel];const n=visible().filter(p=>p.cat===c.id).length;wl.innerHTML='<b>'+esc(c.name)+'</b> &middot; '+n+' product'+(n===1?'':'s');};
+const wheel=$('.wheel svg');
+wheel.addEventListener('mouseover',wheelOn);
+wheel.addEventListener('focusin',wheelOn);
+wheel.addEventListener('mouseleave',wheelDefault);
+wheel.addEventListener('focusout',wheelDefault);
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)await handleFile(f,ui.photoTarget);});
+app.addEventListener('dragover',e=>{if(!ui.edit)return;const m=e.target.closest('[data-drop]');if(m){e.preventDefault();m.classList.add('drop');}});
+app.addEventListener('dragleave',e=>{const m=e.target.closest('[data-drop]');if(m)m.classList.remove('drop');});
+app.addEventListener('drop',e=>{
+  const m=e.target.closest('[data-drop]');if(!m||!ui.edit)return;
+  e.preventDefault();m.classList.remove('drop');
+  const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(f)handleFile(f,{id:m.dataset.drop});
+});
+window.addEventListener('beforeunload',e=>{if(ui.changes&&!ui.publishing){e.preventDefault();e.returnValue='';}});
+const topEl=$('#top');
+function setHH(){document.documentElement.style.setProperty('--hh',topEl.offsetHeight+'px');}
+setHH();
+if(window.ResizeObserver)new ResizeObserver(setHH).observe(topEl);
+else window.addEventListener('resize',setHH);
+(async function(){
+  try{
+    const c=window.claude;if(!c||!c.use)return;
+    const got=await Promise.all([c.use('user'),c.use('artifact'),c.use('assets')]);
+    ui.art=got[1];ui.assets=got[2];
+    ui.canEdit=!!(got[1]&&got[0]&&await got[0].canEdit());
+    renderAdmin();updateOrderLinks();
+    if(ui.canEdit){
+      const more=await Promise.all([c.use('db'),c.use('downloads'),got[0].id()]);
+      if(more[0]&&more[2]){ui.db=more[0];ui.dl=more[1];ui.uid=more[2];renderAdmin();updateOrderLinks();loadPrivate();}
+    }
+  }catch(e){}
+}());
+}());
+</script>
